@@ -1,0 +1,39 @@
+[
+  {
+    "id": 1,
+    "src": "https://www.dropbox.com/scl/fi/30t22a3w0iuya9f1nzbuf/Naruto-S1-Ep1.Mkv?rlkey=m5uc5fjbxuskmmz9mhmtiswiq&st=az10eoh8&raw=1",
+    "thumbnail":"./Naruto/Naruto.jpg",
+    "title": "Enter: Naruto Uzumaki!",
+    "ep": "S1 | E1",
+    "des":"Naruto learns Shadow Clone Jutsu.Defeats Mizuki.Becomes a ninja."
+  },
+  {
+    "id": 2,
+    "src": "https://www.dropbox.com/scl/fi/654aij9scf6b3r5o6b0wj/002-Naruto-480P-Tamil-Dubbed.mp4?rlkey=15dbb3pi3r0hl4kmn9htax1p3&st=w3dflt15&raw=1",
+  "thumbnail":"https://www.dropbox.com/scl/fi/yi0yrvnoax0qruk9i9z8j/E2.jpg?rlkey=py0hmaee6setl11iud4omz9c6&st=ls4t8ndg&raw=1",
+    "title": "My Name Is Konohamaru!",
+    "ep": "S1 | E2",
+    "des":"Naruto meets Konohamaru.They become rivals.Both dream of Hokage."
+  },
+  
+  {
+    "id": 3,
+    "src": "https://www.dropbox.com/scl/fi/b3qwblawii0nowhr3hvou/003-Naruto-480P-Tamil-Dubbed.mp4?rlkey=nm74yap86zbk4xm1ivpvvaeqc&st=xv71q2nq&raw=1",
+  "thumbnail":"https://www.dropbox.com/scl/fi/9im9nasgyqfetlj3mcejr/E3.jpg?rlkey=1ddg30v2iqr7hjtcgyzr1xr94&st=8yxnmq85&raw=1",
+    "title": "Sasuke and Sakura: Friends or Foes?",
+    "ep": "S1 | E3",
+    "des":"Team 7 forms.Naruto jealous of Sasuke.Sakura dislikes Naruto."
+  },
+  
+
+  {
+    "id": 4,
+    "src": "https://www.dropbox.com/scl/fi/dwthdyfu6dvj71d8p5og6/004-Naruto-480P-Tamil-Dubbed.mp4?rlkey=rkpz93k0qn8fvh03m3wiq00nk&st=6zkgaz64&raw=1",
+  "thumbnail":"https://www.dropbox.com/scl/fi/gw74i79x1j112p26b2urv/E4.jpg?rlkey=kllhl811nyerakuo9isxtfva6&st=oinvdkqd&raw=1",
+    "title": "Pass or Fail: Survival Test",
+    "ep": "S1 | E4",
+    "des":"Kakashi gives bell test.Naruto rushes in.Teamwork is key."
+  }
+  
+]
+
