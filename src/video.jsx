@@ -1,19 +1,38 @@
-import React, { useState, useEffect } from "react";
+import React, { useState, useEffect, useRef } from "react";
 import "./List_of_video.css";
 import "./Video.css";
 
 // ✅ Video Player Component
-function App({ video }) {
+function VideoPlayer({ video, videoRef, handleGetTime }) {
+  const handleLoaded = () => {
+    if (video.videoTime) {
+      videoRef.current.currentTime = video.videoTime;
+    }
+  };
+
+  const handleEnded = () => {
+    let stored = JSON.parse(localStorage.getItem("data")) || [];
+    stored = stored.filter((v) => v.id !== video.id);
+    localStorage.setItem("data", JSON.stringify(stored));
+  };
+
   return (
     <>
       <section id="Video" className="video_container">
-        <video
-          src={video.src}
-          controls
-          controlsList="nodownload"
-          autoPlay
-          className="w-full rounded-2xl shadow-lg"
-        ></video>
+    <video
+  key={video.id}   // ✅ ensures re-render on change
+  ref={videoRef}
+  src={video.src}
+  id={video.id}
+  poster={video.thumbnail}
+  onTimeUpdate={handleGetTime}
+  onLoadedMetadata={handleLoaded}
+  onEnded={handleEnded}
+  controls
+  controlsList="nodownload"
+  autoPlay
+  className="w-full rounded-2xl shadow-lg"
+/>
       </section>
       <div className="video_detail">
         <h3>{video.title}</h3>
@@ -24,28 +43,75 @@ function App({ video }) {
   );
 }
 
-// ✅ Video Template (thumbnail)
+function Whatch({ setVideo, setActiveId, videoRef }) {
+  let data = JSON.parse(localStorage.getItem("data")) || [];
+  if (!Array.isArray(data)) data = [];
 
-function Video_template({ video, set_video, activeId, setActiveId }) {
-  const [loaded, setLoaded] = useState(false); // track image load
+  const handleSelect = (item) => {
+    setVideo(item);
+    setActiveId(item.id);
+
+    if (item.videoTime && videoRef.current) {
+      videoRef.current.currentTime = item.videoTime;
+    }
+  };
+
+  return (
+    <div className="whatch-list">
+      {data.length === 0 ? (
+        <p style={{ color: "gray" }}>No uncompleted videos</p>
+      ) : (
+        data.map((item) => {
+          const progress =
+            item.duration && item.videoTime
+              ? (item.videoTime / item.duration) * 100
+              : 0;
+
+          return (
+            <div
+              key={item.id}
+              className="whatch"
+              onClick={() => handleSelect(item)}
+              style={{ position: "relative" }}
+            >
+              <div className="whatch-list-img_container">
+                <img src={item.thumbnail} alt="thumbnail" />
+              </div>
+
+              {/* ✅ Progress bar */}
+      <div className="progress-bar">
+         <div
+      className="progress-fill"
+      style={{ width: `${progress}%` }}
+        ></div>
+      </div>
+</div>
+          );
+        })
+      )}
+    </div>
+  );
+}
+// ✅ Video Thumbnail
+function VideoTemplate({ video, setVideo, activeId, setActiveId }) {
+  const [loaded, setLoaded] = useState(false);
 
   return (
     <a
       href="#Video"
       className="video_list_container"
       onClick={() => {
-        set_video(video); // store whole object
+        setVideo(video);
         setActiveId(video.id);
       }}
       style={{
         backgroundColor: activeId === video.id ? "white" : "#191919",
         padding: "3px",
-        color:"white", 
+        color: "white",
         transition: "0.3s",
       }}
     >
       <div className="img_container">
-        {/* Skeleton placeholder */}
         {!loaded && (
           <div
             style={{
@@ -72,7 +138,6 @@ function Video_template({ video, set_video, activeId, setActiveId }) {
           <h6 className="des">{video.des}</h6>
         </div>
       ) : (
-        // Skeleton for text info
         <div
           style={{
             height: "60px",
@@ -84,7 +149,6 @@ function Video_template({ video, set_video, activeId, setActiveId }) {
         />
       )}
 
-      {/* Pulse animation */}
       <style>{`
         @keyframes pulse {
           0% { background-color: #333; }
@@ -96,21 +160,49 @@ function Video_template({ video, set_video, activeId, setActiveId }) {
   );
 }
 
-// ✅ Video List Component (Parent)
+// ✅ Parent Component
 function List_of_video() {
-  const [videoList, setVideoList] = useState([]); // store videos
-  const [video, setVideo] = useState(null); // current video object
-  const [activeId, setActiveId] = useState(null); // active thumbnail
+  const [videoList, setVideoList] = useState([]);
+  const [video, setVideo] = useState(null);
+  const [activeId, setActiveId] = useState(null);
+  const videoRef = useRef(null);
 
-  // ✅ Fetch data.json once
+  // Save progress
+  const handleGetTime = () => {
+  if (videoRef.current && activeId) {
+    let currentVideo = {
+      ...video,
+      videoTime: videoRef.current.currentTime,
+      duration: videoRef.current.duration,   // ✅ save duration too
+    };
+
+    let stored = JSON.parse(localStorage.getItem("data")) || [];
+    if (!Array.isArray(stored)) stored = [];
+
+    if (videoRef.current.currentTime < videoRef.current.duration) {
+      const index = stored.findIndex((v) => v.id === currentVideo.id);
+
+      if (index !== -1) {
+        stored[index] = currentVideo; // update full object
+      } else {
+        stored.unshift(currentVideo);
+      }
+    } else {
+      stored = stored.filter((v) => v.id !== currentVideo.id);
+    }
+
+    localStorage.setItem("data", JSON.stringify(stored));
+  }
+};
+  // Load video list from JSON
   useEffect(() => {
     fetch("./data.json")
       .then((res) => res.json())
       .then((data) => {
         setVideoList(data);
         if (data.length > 0) {
-          setVideo(data[0]); // set whole object
-          setActiveId(data[0].id); // set first active
+          setVideo(data[0]);
+          setActiveId(data[0].id);
         }
       })
       .catch((err) => console.error("Error loading JSON:", err));
@@ -118,32 +210,40 @@ function List_of_video() {
 
   return (
     <>
-      {/* Video Player */}
-      {video && <App video={video} />}
+      {video && (
+        <VideoPlayer
+          video={video}
+          videoRef={videoRef}
+          handleGetTime={handleGetTime}
+        />
+      )}
+
+      <h3 className="whatch-title">Whatch List</h3>
+<Whatch
+  setVideo={setVideo}   // use the correct prop name
+  setActiveId={setActiveId}
+  videoRef={videoRef}
+/>
 
       <h3 className="title_of_list">Naruto Episodes</h3>
-
-
-      {/* Thumbnails */}
       <div className="List_of_video">
         {videoList.map((v) => (
-          <Video_template
+          <VideoTemplate
             key={v.id}
             video={v}
-            set_video={setVideo}
+            setVideo={setVideo}
             activeId={activeId}
             setActiveId={setActiveId}
           />
         ))}
       </div>
-      
-    <footer>
-    <p>© 2025 My Website | 
-       <a href="#about">About</a> | 
-       <a href="#contact">Contact</a>
-    </p>
-    </footer>
-      
+
+      <footer>
+        <p>
+          © 2025 My Website | <a href="#about">About</a> |{" "}
+          <a href="#contact">Contact</a>
+        </p>
+      </footer>
     </>
   );
 }
